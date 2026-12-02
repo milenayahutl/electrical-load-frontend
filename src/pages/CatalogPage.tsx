@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, Spinner } from 'react-bootstrap'
+import { IS_MOCK, DEFAULT_IMAGE, DEFAULT_VIDEO } from '../config'
 
 import type { ElectricityConsumer } from '../types/ElectricityConsumer'
 import type { RootState, AppDispatch } from '../store/store'
@@ -47,10 +48,12 @@ export default function CatalogPage({ consumers }: Props) {
 
   // Получаем реальные приборы с сервера
   useEffect(() => {
-    void dispatch(fetchElectricityConsumers({
-      minPower: appliedMin,
-      maxPower: appliedMax,
-    }))
+      if (IS_MOCK) return
+
+      void dispatch(fetchElectricityConsumers({
+          minPower: appliedMin,
+          maxPower: appliedMax,
+      }))
   }, [dispatch, appliedMin, appliedMax])
 
   // Преобразуем поля API в формат React из ЛР5
@@ -61,22 +64,22 @@ export default function CatalogPage({ consumers }: Props) {
       description: item.description ?? '',
       powerKW: item.power_kw ?? 0,
       currentA: item.current_a ?? 0,
-      image: mediaUrl(item.image, '/media/default.jpg'),
-      video: mediaUrl(item.video, '/media/default.mp4'),
+      image: mediaUrl(item.image, DEFAULT_IMAGE),
+      video: mediaUrl(item.video, DEFAULT_VIDEO),
       likes: item.likes_count ?? 0,
     })
   )
 
-  // При недоступности сервера гость использует mock
-  const filteredConsumers = error && !isAuthenticated
+  // Фильтрация mock-данных или использование данных API
+  const filteredConsumers = IS_MOCK || (error && !isAuthenticated)
     ? consumers.filter(
         (consumer) =>
-          consumer.powerKW >= appliedMin &&
-          consumer.powerKW <= appliedMax
-      )
+            consumer.powerKW >= appliedMin &&
+            consumer.powerKW <= appliedMax
+    )
     : error
-      ? []
-      : apiConsumers
+        ? []
+        : apiConsumers
 
   const handleFilter = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -180,11 +183,11 @@ export default function CatalogPage({ consumers }: Props) {
                 <Card className="service-card" key={consumer.id}>
                   <div className="card-image-wrap">
                     <Card.Img
-                      src={consumer.image || '/media/default.jpg'}
+                      src={consumer.image || DEFAULT_IMAGE}
                       alt={consumer.name}
                       onError={(event) => {
                         event.currentTarget.onerror = null
-                        event.currentTarget.src = '/media/default.jpg'
+                        event.currentTarget.src = DEFAULT_IMAGE
                       }}
                     />
 

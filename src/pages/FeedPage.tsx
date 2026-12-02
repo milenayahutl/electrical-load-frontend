@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button, Spinner } from 'react-bootstrap'
 import { useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { IS_MOCK, DEFAULT_IMAGE, DEFAULT_VIDEO } from '../config'
 
 import type { ElectricityConsumer } from '../types/ElectricityConsumer'
 import type { RootState, AppDispatch } from '../store/store'
@@ -56,7 +57,7 @@ export default function FeedPage({ consumers }: Props) {
   }, [dispatch, initialId, consumers])
 
   // Mock используется только гостем при ошибке API
-  const useMock = Boolean(feedError) && !isAuthenticated
+  const useMock = IS_MOCK || (Boolean(feedError) && !isAuthenticated)
 
   const consumer: ElectricityConsumer | null = useMock
     ? consumers[currentIndex] ?? null
@@ -67,21 +68,21 @@ export default function FeedPage({ consumers }: Props) {
           description: feed.description ?? '',
           powerKW: feed.power_kw ?? 0,
           currentA: feed.current_a ?? 0,
-          image: mediaUrl(feed.image, '/media/default.jpg'),
-          video: mediaUrl(feed.video, '/media/default.mp4'),
+          image: mediaUrl(feed.image, DEFAULT_IMAGE),
+          video: mediaUrl(feed.video, DEFAULT_VIDEO),
           likes: feed.likes_count ?? 0,
         }
       : null
 
   const handleLike = () => {
-    if (!isAuthenticated || !feed || likeLoading) return
+      if (IS_MOCK || !isAuthenticated || !feed || likeLoading) return
 
-    const value: 0 | 1 = feed.is_liked === 1 ? 0 : 1
+      const value: 0 | 1 = feed.is_liked === 1 ? 0 : 1
 
-    void dispatch(changeElectricityConsumerLike({
-      id: feed.id ?? 0,
-      value,
-    }))
+      void dispatch(changeElectricityConsumerLike({
+          id: feed.id ?? 0,
+          value,
+      }))
   }
 
   const handleNext = () => {
@@ -133,8 +134,8 @@ export default function FeedPage({ consumers }: Props) {
       <video
         key={consumer.id}
         className="feed-video"
-        src={consumer.video || '/media/default.mp4'}
-        poster={consumer.image || '/media/default.jpg'}
+        src={consumer.video || DEFAULT_VIDEO}
+        poster={consumer.image || DEFAULT_IMAGE}
         autoPlay
         muted
         loop

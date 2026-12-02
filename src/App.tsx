@@ -24,6 +24,7 @@ import { resetFilter } from './store/filterSlice'
 import { logoutUser } from './api/authApi'
 
 import './App.css'
+import { IS_MOCK } from './config'
 
 function BottomNav() {
   const dispatch = useDispatch<AppDispatch>()
@@ -99,28 +100,33 @@ function BottomNav() {
         <span className="nav-text">Каталог</span>
       </NavLink>
 
-      {isAuthenticated ? (
-        <button
-          type="button"
-          className="nav-logout"
-          onClick={handleLogout}
-          disabled={isLoggingOut}
-        >
-          <span className="nav-icon">⇥</span>
-          <span className="nav-text">
-            {isLoggingOut ? 'Выход...' : 'Выйти'}
+      {IS_MOCK ? (
+          <span className="nav-disabled">
+              <span className="nav-icon">⇥</span>
+              <span className="nav-text">Войти</span>
           </span>
-        </button>
+      ) : isAuthenticated ? (
+          <button
+              type="button"
+              className="nav-logout"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+          >
+              <span className="nav-icon">⇥</span>
+              <span className="nav-text">
+                  {isLoggingOut ? 'Выход...' : 'Выйти'}
+              </span>
+          </button>
       ) : (
-        <NavLink
-          to="/login"
-          className={({ isActive }) =>
-            isActive ? 'active' : ''
-          }
-        >
-          <span className="nav-icon">⇥</span>
-          <span className="nav-text">Войти</span>
-        </NavLink>
+          <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                  isActive ? 'active' : ''
+              }
+          >
+              <span className="nav-icon">⇥</span>
+              <span className="nav-text">Войти</span>
+          </NavLink>
       )}
     </nav>
   )
@@ -146,7 +152,7 @@ function App() {
   })
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="app-wrapper">
         <div className="phone-shell">
           <Routes>
@@ -170,7 +176,13 @@ function App() {
 
             <Route
               path="/login"
-              element={<LoginPage />}
+              element={
+                  IS_MOCK ? (
+                      <Navigate to="/" replace />
+                  ) : (
+                      <LoginPage />
+                  )
+                }
             />
 
             <Route
